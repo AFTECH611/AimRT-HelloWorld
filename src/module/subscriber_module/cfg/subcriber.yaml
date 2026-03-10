@@ -1,0 +1,7 @@
+# ============================================================
+# Config file cho SubscriberModule
+# ============================================================
+
+# Tên topic để subscribe HelloWorldMsg
+# Phải khớp với pub_hello_topic trong publisher_module config
+sub_hello_topic: /hello_world

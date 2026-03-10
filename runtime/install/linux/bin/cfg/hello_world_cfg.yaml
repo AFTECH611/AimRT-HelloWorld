@@ -1,0 +1,67 @@
+# ============================================================
+# hello_world_cfg.yaml
+# File cấu hình chính của AimRT runtime cho HelloWorld example
+#
+# Đây là tương đương của x1_cfg.yaml trong x1_infer.
+# AimRT runtime đọc file này để biết:
+#   1. Load pkg nào (.so)
+#   2. Khởi tạo module nào với config file nào
+#   3. Tạo executor (thread pool) nào
+#   4. Channel routing: topic nào map tới backend nào
+# ============================================================
+
+aimrt:
+  # ── 1. PKG LOADING ──────────────────────────────────────────
+  # AimRT load file .so này, bên trong chứa PublisherModule và SubscriberModule
+  pkgs:
+    - path: ./lib/libhello_world_aimrt_pkg1.so
+      enable_modules:
+        - PublisherModule
+        - SubscriberModule
+
+  # ── 2. MODULE CONFIG ────────────────────────────────────────
+  # Mỗi module được chỉ định file config riêng của nó
+  # AimRT sẽ truyền đường dẫn này vào Initialize() qua GetConfigFilePath()
+  modules:
+    - name: PublisherModule
+      log_lvl: INFO
+      cfg_file_path: ./cfg/publisher_module/publisher.yaml
+
+    - name: SubscriberModule
+      log_lvl: INFO
+      cfg_file_path: ./cfg/subscriber_module/subscriber.yaml
+
+  # ── 3. EXECUTOR (THREADS) ───────────────────────────────────
+  # Executor cung cấp thread để module chạy logic.
+  # PublisherModule cần 1 thread để chạy MainLoop publish định kỳ.
+  # SubscriberModule không cần thread riêng — dùng work_thread_pool mặc định.
+  executors:
+    - name: publisher_thread
+      type: simple_thread  # 1 thread dành riêng cho PublisherModule::MainLoop
+
+    - name: work_thread_pool
+      type: asio_thread    # Thread pool cho callback của subscriber
+      options:
+        thread_num: 2
+
+  # ── 4. CHANNEL ──────────────────────────────────────────────
+  # Channel là hệ thống pub/sub của AimRT.
+  # Backend "local" nghĩa là giao tiếp trong cùng 1 process (intra-process).
+  # Đây là pattern chuẩn của x1_infer cho single-process deployment.
+  channel:
+    backends:
+      - type: local  # Intra-process: zero-copy, hiệu năng cao nhất
+
+    pub_topics_options:
+      - topic_name: "(.*)"     # Regex: match tất cả topic
+        enable_backends: [local]
+
+    sub_topics_options:
+      - topic_name: "(.*)"     # Regex: match tất cả topic
+        enable_backends: [local]
+
+  # ── 5. LOG ──────────────────────────────────────────────────
+  log:
+    core_lvl: INFO
+    backends:
+      - type: console  # In log ra stdout

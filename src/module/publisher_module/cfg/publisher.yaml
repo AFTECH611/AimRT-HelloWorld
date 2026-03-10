@@ -1,0 +1,11 @@
+# ============================================================
+# Config file cho PublisherModule
+# Được AimRT load và truyền vào PublisherModule::Initialize()
+# ============================================================
+
+# Tần số publish (Hz)
+freq: 1
+
+# Tên topic để publish HelloWorldMsg
+# Phải khớp với subscriber_topic trong subscriber_module config
+pub_hello_topic: /hello_world

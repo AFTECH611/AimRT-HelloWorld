@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package hello_world_aimrt.hello_proto;
+
+// HelloWorld message: publisher gửi, subscriber nhận và in ra
+message HelloWorldMsg {
+  string message = 1;   // Nội dung tin nhắn, ví dụ "Hello World!"
+  uint64 seq       = 2; // Số thứ tự để theo dõi từng lần publish
+}
